@@ -44,6 +44,36 @@ object PushNotificationPayloadParser {
     )
   }
 
+  fun extractFromRawExtras(
+    extrasMap: Map<String, String?>,
+    fallbackTitle: String,
+  ): PushNotificationContent? {
+    val msgType = extrasMap["message_type"]?.trim()
+    if (!msgType.isNullOrEmpty() && msgType != "gcm") {
+      return null
+    }
+
+    val notificationTitle =
+      extrasMap["gcm.n.title"]?.trim()?.takeIf { it.isNotEmpty() }
+        ?: extrasMap["gcm.notification.title"]?.trim()?.takeIf { it.isNotEmpty() }
+
+    val notificationBody =
+      extrasMap["gcm.n.body"]?.trim()?.takeIf { it.isNotEmpty() }
+        ?: extrasMap["gcm.notification.body"]?.trim()?.takeIf { it.isNotEmpty() }
+
+    val dataMap = HashMap<String, String>()
+    for ((k, v) in extrasMap) {
+      if (v != null) dataMap[k] = v
+    }
+
+    return extractContent(
+      notificationTitle = notificationTitle,
+      notificationBody = notificationBody,
+      data = dataMap,
+      fallbackTitle = fallbackTitle,
+    )
+  }
+
   fun parseLaunchExtras(
     extrasMap: Map<String, String?>,
     openNotificationsFlag: Boolean,
@@ -53,6 +83,7 @@ object PushNotificationPayloadParser {
       extrasMap["extra_notification_message_key"]?.trim()?.takeIf { it.isNotEmpty() }
         ?: extrasMap["google.message_id"]?.trim()?.takeIf { it.isNotEmpty() }
         ?: extrasMap["gcm.message_id"]?.trim()?.takeIf { it.isNotEmpty() }
+        ?: extrasMap["message_id"]?.trim()?.takeIf { it.isNotEmpty() }
 
     val hasFcmMarkers =
       openNotificationsFlag ||
@@ -62,11 +93,13 @@ object PushNotificationPayloadParser {
 
     val title =
       extrasMap["extra_notification_title"]?.trim()?.takeIf { it.isNotEmpty() }
+        ?: extrasMap["gcm.n.title"]?.trim()?.takeIf { it.isNotEmpty() }
         ?: extrasMap["gcm.notification.title"]?.trim()?.takeIf { it.isNotEmpty() }
         ?: extrasMap["title"]?.trim()?.takeIf { it.isNotEmpty() }
 
     val body =
       extrasMap["extra_notification_body"]?.trim()?.takeIf { it.isNotEmpty() }
+        ?: extrasMap["gcm.n.body"]?.trim()?.takeIf { it.isNotEmpty() }
         ?: extrasMap["gcm.notification.body"]?.trim()?.takeIf { it.isNotEmpty() }
         ?: extrasMap["body"]?.trim()?.takeIf { it.isNotEmpty() }
         ?: extrasMap["message"]?.trim()?.takeIf { it.isNotEmpty() }

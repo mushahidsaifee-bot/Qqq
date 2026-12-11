@@ -96,4 +96,36 @@ class PushNotificationPayloadParserTest {
       )
     org.junit.Assert.assertFalse(launch.shouldOpenNotificationsPage)
   }
+
+  @Test
+  fun extractsBackgroundNotificationFromGcmNKeys() {
+    val content =
+      PushNotificationPayloadParser.extractFromRawExtras(
+        extrasMap =
+          mapOf(
+            "google.message_id" to "0:12345",
+            "gcm.n.e" to "1",
+            "gcm.n.title" to "Maghrib Update",
+            "gcm.n.body" to "Iftar & Maghrib Jamaat at 6:15 PM.",
+          ),
+        fallbackTitle = "Masjid-E-Ahle Baith",
+      )
+    assertNotNull(content)
+    assertEquals("Maghrib Update", content!!.title)
+    assertEquals("Iftar & Maghrib Jamaat at 6:15 PM.", content.body)
+  }
+
+  @Test
+  fun ignoresDeletedMessagesControlIntent() {
+    val content =
+      PushNotificationPayloadParser.extractFromRawExtras(
+        extrasMap =
+          mapOf(
+            "message_type" to "deleted_messages",
+            "gcm.n.title" to "Should Ignore",
+          ),
+        fallbackTitle = "Masjid-E-Ahle Baith",
+      )
+    assertNull(content)
+  }
 }
