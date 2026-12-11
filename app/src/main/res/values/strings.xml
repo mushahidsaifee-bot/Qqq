@@ -1,0 +1,42 @@
+<resources>
+    <string name="app_name">Ahle Baith</string>
+    <string name="error_no_app_for_link">No app found on this device to open this link.</string>
+    <string name="error_page_load_title">Unable to load page</string>
+    <string name="error_page_load_message">Please check your connection or try reloading the Masjid-E-Ahle Baith portal.</string>
+    <string name="action_retry">Reload</string>
+    <string name="inquiry_card_saved">Inquiry card saved to Downloads.</string>
+    <string name="inquiry_card_save_failed">Could not save the inquiry card.</string>
+
+    <string name="adhan_channel_name">Adhan Prayer Calls</string>
+    <string name="adhan_channel_description">Plays automatic Adhan audio at scheduled Masjid prayer times.</string>
+    <string name="adhan_notification_title">%1$s Adhan</string>
+    <string name="adhan_notification_body">Scheduled time: %1$s · Masjid-E-Ahle Baith</string>
+    <string name="adhan_action_stop">Stop Adhan</string>
+    <string name="adhan_playing_banner">%1$s Adhan is playing</string>
+    <string name="adhan_exact_alarm_title">Allow exact Adhan alarms</string>
+    <string name="adhan_exact_alarm_message">Allow Alarms &amp; reminders so Adhan plays on time even when the app is closed.</string>
+    <string name="adhan_exact_alarm_allow">Allow</string>
+    <string name="adhan_exact_alarm_later">Later</string>
+    <string name="share_inquiry_whatsapp">Share Inquiry via WhatsApp</string>
+    <string name="error_whatsapp_share">Could not share inquiry image to WhatsApp.</string>
+
+    <string name="push_channel_id" translatable="false">masjid_push_announcements</string>
+    <string name="push_channel_name">Masjid Announcements</string>
+    <string name="push_channel_description">Receives push notifications and announcements sent from Firebase.</string>
+    <string name="push_default_title">Masjid-E-Ahle Baith</string>
+
+    <string name="notifications_screen_title">Notifications</string>
+    <string name="notifications_back_cd">Back to home</string>
+    <string name="notifications_mark_all_read">Mark all read</string>
+    <string name="notifications_clear_all">Clear all</string>
+    <string name="notifications_delete_item">Delete notification</string>
+    <string name="notifications_unread_badge">%1$d new</string>
+    <string name="notifications_empty_title">No notifications yet</string>
+    <string name="notifications_empty_subtitle">All Masjid announcements and updates sent from Firebase will be saved here for easy viewing.</string>
+    <string name="notifications_clear_dialog_title">Clear all notifications?</string>
+    <string name="notifications_clear_dialog_message">This will remove all saved notifications from this device.</string>
+    <string name="notifications_clear_confirm">Clear</string>
+    <string name="notifications_clear_cancel">Cancel</string>
+    <string name="notifications_today_prefix">Today</string>
+    <string name="notifications_yesterday_prefix">Yesterday</string>
+</resources>
