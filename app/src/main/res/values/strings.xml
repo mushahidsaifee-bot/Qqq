@@ -37,6 +37,9 @@
     <string name="notifications_clear_dialog_message">This will remove all saved notifications from this device.</string>
     <string name="notifications_clear_confirm">Clear</string>
     <string name="notifications_clear_cancel">Cancel</string>
+    <string name="notifications_delete_dialog_title">Delete notification?</string>
+    <string name="notifications_delete_dialog_message">Are you sure you want to delete this saved notification?</string>
+    <string name="notifications_delete_confirm">Delete</string>
     <string name="notifications_today_prefix">Today</string>
     <string name="notifications_yesterday_prefix">Yesterday</string>
 </resources>

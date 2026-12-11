@@ -4,7 +4,6 @@ import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,9 +32,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.rounded.Campaign
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -68,7 +65,6 @@ import com.example.ui.theme.Champagne
 import com.example.ui.theme.Charcoal
 import com.example.ui.theme.Cream
 import com.example.ui.theme.EmeraldDeep
-import com.example.ui.theme.EmeraldRich
 import com.example.ui.theme.ForestDark
 import com.example.ui.theme.Ivory
 import com.example.ui.theme.WarmGold
@@ -85,10 +81,14 @@ fun NotificationsScreen(
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   var showClearDialog by remember { mutableStateOf(false) }
+  var pendingDeleteItem by remember { mutableStateOf<PushNotificationEntity?>(null) }
 
   BackHandler(onBack = onBack)
 
-  LaunchedEffect(Unit) { viewModel.refreshFromTray() }
+  LaunchedEffect(Unit) {
+    viewModel.refreshFromTray()
+    viewModel.markAllRead()
+  }
 
   Scaffold(
     modifier = modifier.fillMaxSize().testTag("notifications_screen"),
@@ -121,49 +121,17 @@ fun NotificationsScreen(
             Spacer(modifier = Modifier.width(4.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                Text(
-                  text = stringResource(R.string.notifications_screen_title),
-                  style = MaterialTheme.typography.titleLarge,
-                  fontWeight = FontWeight.Bold,
-                  color = Ivory,
-                )
-                if (uiState.unreadCount > 0) {
-                  Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = WarmGold,
-                  ) {
-                    Text(
-                      text = stringResource(R.string.notifications_unread_badge, uiState.unreadCount),
-                      style = MaterialTheme.typography.labelSmall,
-                      fontWeight = FontWeight.Bold,
-                      color = ForestDark,
-                      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    )
-                  }
-                }
-              }
+              Text(
+                text = stringResource(R.string.notifications_screen_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Ivory,
+              )
               Text(
                 text = stringResource(R.string.push_default_title),
                 style = MaterialTheme.typography.labelMedium,
                 color = Champagne,
               )
-            }
-
-            if (uiState.unreadCount > 0) {
-              IconButton(
-                onClick = { viewModel.markAllRead() },
-                modifier = Modifier.minimumInteractiveComponentSize().testTag("mark_all_read_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Rounded.DoneAll,
-                  contentDescription = stringResource(R.string.notifications_mark_all_read),
-                  tint = WarmGold,
-                )
-              }
             }
 
             if (uiState.notifications.isNotEmpty()) {
@@ -206,8 +174,7 @@ fun NotificationsScreen(
           items(uiState.notifications, key = { it.id }) { item ->
             NotificationHistoryCard(
               item = item,
-              onClick = { if (!item.isRead) viewModel.markRead(item.id) },
-              onDelete = { viewModel.deleteNotification(item.id) },
+              onDelete = { pendingDeleteItem = item },
             )
           }
         }
@@ -255,12 +222,55 @@ fun NotificationsScreen(
       },
     )
   }
+
+  pendingDeleteItem?.let { itemToDelete ->
+    AlertDialog(
+      onDismissRequest = { pendingDeleteItem = null },
+      containerColor = Ivory,
+      titleContentColor = ForestDark,
+      textContentColor = Charcoal,
+      title = {
+        Text(
+          text = stringResource(R.string.notifications_delete_dialog_title),
+          fontWeight = FontWeight.Bold,
+        )
+      },
+      text = {
+        Text(text = stringResource(R.string.notifications_delete_dialog_message))
+      },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            viewModel.deleteNotification(itemToDelete.id)
+            pendingDeleteItem = null
+          },
+          modifier = Modifier.testTag("confirm_delete_notification_button"),
+        ) {
+          Text(
+            text = stringResource(R.string.notifications_delete_confirm),
+            color = EmeraldDeep,
+            fontWeight = FontWeight.Bold,
+          )
+        }
+      },
+      dismissButton = {
+        TextButton(
+          onClick = { pendingDeleteItem = null },
+          modifier = Modifier.testTag("cancel_delete_notification_button"),
+        ) {
+          Text(
+            text = stringResource(R.string.notifications_clear_cancel),
+            color = Charcoal.copy(alpha = 0.75f),
+          )
+        }
+      },
+    )
+  }
 }
 
 @Composable
 private fun NotificationHistoryCard(
   item: PushNotificationEntity,
-  onClick: () -> Unit,
   onDelete: () -> Unit,
 ) {
   val todayLabel = stringResource(R.string.notifications_today_prefix)
@@ -272,17 +282,15 @@ private fun NotificationHistoryCard(
 
   Surface(
     shape = RoundedCornerShape(16.dp),
-    color = if (item.isRead) Cream.copy(alpha = 0.72f) else Cream,
+    color = Cream,
     border =
       BorderStroke(
-        width = if (item.isRead) 1.dp else 1.5.dp,
-        color = if (item.isRead) EmeraldDeep.copy(alpha = 0.14f) else WarmGold,
+        width = 1.dp,
+        color = WarmGold.copy(alpha = 0.65f),
       ),
-    shadowElevation = if (item.isRead) 1.dp else 4.dp,
+    shadowElevation = 2.dp,
     modifier =
       Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(16.dp))
-        .clickable(onClick = onClick)
         .testTag("notification_item_${item.id}"),
   ) {
     Row(
@@ -296,42 +304,26 @@ private fun NotificationHistoryCard(
             .clip(RoundedCornerShape(12.dp))
             .background(
               Brush.linearGradient(
-                colors =
-                  if (item.isRead) {
-                    listOf(EmeraldDeep.copy(alpha = 0.12f), EmeraldRich.copy(alpha = 0.08f))
-                  } else {
-                    listOf(ForestDark, EmeraldDeep)
-                  }
+                colors = listOf(ForestDark, EmeraldDeep)
               )
             ),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
-          imageVector =
-            if (item.isRead) Icons.Rounded.Campaign else Icons.Rounded.NotificationsActive,
+          imageVector = Icons.Rounded.Notifications,
           contentDescription = null,
-          tint = if (item.isRead) EmeraldDeep else WarmGold,
+          tint = WarmGold,
           modifier = Modifier.size(22.dp),
         )
       }
 
       Column(modifier = Modifier.weight(1f)) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          if (!item.isRead) {
-            Box(
-              modifier = Modifier.size(8.dp).clip(CircleShape).background(WarmGold),
-            )
-          }
-          Text(
-            text = item.title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (item.isRead) FontWeight.SemiBold else FontWeight.Bold,
-            color = ForestDark,
-          )
-        }
+        Text(
+          text = item.title,
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+          color = ForestDark,
+        )
 
         if (item.body.isNotBlank()) {
           Spacer(modifier = Modifier.height(6.dp))
@@ -352,12 +344,14 @@ private fun NotificationHistoryCard(
 
       IconButton(
         onClick = onDelete,
-        modifier = Modifier.minimumInteractiveComponentSize(),
+        modifier =
+          Modifier.minimumInteractiveComponentSize()
+            .testTag("delete_notification_${item.id}"),
       ) {
         Icon(
           imageVector = Icons.Outlined.DeleteOutline,
           contentDescription = stringResource(R.string.notifications_delete_item),
-          tint = Charcoal.copy(alpha = 0.5f),
+          tint = Charcoal.copy(alpha = 0.65f),
           modifier = Modifier.size(20.dp),
         )
       }
