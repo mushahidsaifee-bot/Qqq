@@ -188,7 +188,8 @@ class AdhanPlaybackService : Service() {
       }
 
     return NotificationCompat.Builder(this, CHANNEL_ID)
-      .setSmallIcon(R.mipmap.ic_launcher)
+      .setSmallIcon(R.drawable.ic_stat_notification)
+      .setColor(androidx.core.content.ContextCompat.getColor(this, R.color.masjid_emerald_deep))
       .setContentTitle(title)
       .setContentText(body)
       .setCategory(NotificationCompat.CATEGORY_ALARM)

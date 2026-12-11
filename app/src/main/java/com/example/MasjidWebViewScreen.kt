@@ -344,7 +344,7 @@ fun MasjidWebViewScreen(
                   ViewGroup.LayoutParams.MATCH_PARENT,
                   ViewGroup.LayoutParams.MATCH_PARENT,
                 )
-              setBackgroundColor(android.graphics.Color.parseColor("#082F25"))
+              setBackgroundColor(ContextCompat.getColor(ctx, R.color.masjid_forest_dark))
               overScrollMode = View.OVER_SCROLL_NEVER
               isVerticalScrollBarEnabled = false
               isHorizontalScrollBarEnabled = false
@@ -355,6 +355,7 @@ fun MasjidWebViewScreen(
                 setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
                 defaultFocusHighlightEnabled = false
               }
+              WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
             settings.apply {
               javaScriptEnabled = true
@@ -366,6 +367,9 @@ fun MasjidWebViewScreen(
               builtInZoomControls = false
               displayZoomControls = false
               mediaPlaybackRequiresUserGesture = false
+              setGeolocationEnabled(false)
+              @Suppress("DEPRECATION")
+              saveFormData = false
               allowFileAccess = false
               allowContentAccess = false
               mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
@@ -383,7 +387,7 @@ fun MasjidWebViewScreen(
             setDownloadListener { url, _, contentDisposition, mimeType, _ ->
               if (url.startsWith("blob:") || url.startsWith("data:")) {
                 val safeName =
-                  extractDownloadFileName(contentDisposition) ?: "masjid-e-ahle-bait-inquiry.png"
+                  extractDownloadFileName(contentDisposition) ?: "masjid-e-ahle-baith-inquiry.png"
                 val script =
                   """
                   (function() {
@@ -911,7 +915,15 @@ private fun WebViewErrorOverlay(onRetry: () -> Unit, modifier: Modifier = Modifi
   }
 }
 
+private val ALLOWED_EXTERNAL_SCHEMES =
+  setOf("https", "http", "mailto", "tel", "upi", "whatsapp", "geo", "sms", "smsto")
+
 private fun openExternalUri(context: Context, uri: Uri) {
+  val scheme = uri.scheme?.lowercase().orEmpty()
+  if (scheme !in ALLOWED_EXTERNAL_SCHEMES) {
+    Toast.makeText(context, R.string.error_no_app_for_link, Toast.LENGTH_SHORT).show()
+    return
+  }
   try {
     val intent =
       Intent(Intent.ACTION_VIEW, uri).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
@@ -1014,7 +1026,7 @@ private class AndroidBlobDownloadBridge(private val context: Context) {
       runCatching {
         val bytes = Base64.decode(base64Payload, Base64.DEFAULT)
         val shareDir = File(context.cacheDir, "shared_inquiry").apply { mkdirs() }
-        val outFile = File(shareDir, "masjid-e-ahle-bait-inquiry.png")
+        val outFile = File(shareDir, "masjid-e-ahle-baith-inquiry.png")
         FileOutputStream(outFile).use { out -> out.write(bytes) }
         outFile
       }.getOrNull()

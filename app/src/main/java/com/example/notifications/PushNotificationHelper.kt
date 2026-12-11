@@ -92,7 +92,7 @@ object PushNotificationHelper {
         @Suppress("DEPRECATION")
         messaging.token.addOnCompleteListener { task ->
           if (task.isSuccessful) {
-            Log.d(TAG, "FCM registration token ready: ${task.result}")
+            Log.d(TAG, "FCM registration token ready")
           } else {
             Log.w(TAG, "Failed to retrieve FCM registration token", task.exception)
           }

@@ -7288,11 +7288,11 @@ function initContactForm() {
       const canvas = renderInquiryCanvas(inquiryData, resolvedHeroImg);
       const pngBundle = canvasToPngFileSync(
         canvas,
-        "masjid-e-ahle-bait-inquiry.png"
+        "masjid-e-ahle-baith-inquiry.png"
       );
       const blobUrl = URL.createObjectURL(pngBundle.blob);
       triggerHiddenAnchor(blobUrl, {
-        downloadName: "masjid-e-ahle-bait-inquiry.png",
+        downloadName: "masjid-e-ahle-baith-inquiry.png",
       });
       window.setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
     } catch {

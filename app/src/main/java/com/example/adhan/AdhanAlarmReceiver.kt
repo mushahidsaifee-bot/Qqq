@@ -148,7 +148,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         )
       val notification =
         NotificationCompat.Builder(context, channelId)
-          .setSmallIcon(R.mipmap.ic_launcher)
+          .setSmallIcon(R.drawable.ic_stat_notification)
+          .setColor(ContextCompat.getColor(context, R.color.masjid_emerald_deep))
           .setContentTitle(context.getString(R.string.adhan_notification_title, prayerName))
           .setContentText(
             if (adhanTime.isNotBlank()) context.getString(R.string.adhan_notification_body, adhanTime)
